@@ -23,3 +23,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/receipts"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"receipts" = "receipts/_corpus"
+"schema" = "receipts/_schema"

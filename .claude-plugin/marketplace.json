@@ -1,0 +1,16 @@
+{
+  "name": "receipts-market",
+  "description": "Executable code knowledge: receipts verified by re-execution and expired by TTL.",
+  "owner": {
+    "name": "Gabriel Rivero",
+    "email": "gabriel.rivero.sa@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "receipts",
+      "source": "./",
+      "description": "Query verified receipts (ffmpeg, bash, sqlite, node, uv, git, jq, find, python, sh) before debugging; write new ones as executable repros.",
+      "version": "0.2.0"
+    }
+  ]
+}

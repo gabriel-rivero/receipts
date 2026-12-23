@@ -1,0 +1,14 @@
+{
+  "name": "receipts",
+  "version": "0.2.0",
+  "description": "Look up receipts — code claims proven by re-execution with env pins and a TTL — before debugging from memory.",
+  "author": {
+    "name": "Gabriel Rivero",
+    "email": "gabriel.rivero.sa@gmail.com"
+  },
+  "homepage": "https://receipts-fawn-ten.vercel.app/",
+  "repository": "https://github.com/gabriel-rivero/receipts",
+  "license": "MIT",
+  "keywords": ["receipts", "debugging", "verified-code", "knowledge-base", "stack-overflow-alternative"],
+  "skills": "./skills/"
+}

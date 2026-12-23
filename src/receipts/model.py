@@ -13,8 +13,10 @@ from typing import Any
 
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schema" / "receipt.schema.json"
 _repo_schema = Path(__file__).resolve().parents[3] / "schema" / "receipt.schema.json"
-if not SCHEMA_PATH.exists() and _repo_schema.exists():
-    SCHEMA_PATH = _repo_schema
+_pkg_schema = Path(__file__).resolve().parent / "_schema" / "receipt.schema.json"
+for _cand in (_repo_schema, _pkg_schema):
+    if not SCHEMA_PATH.exists() and _cand.exists():
+        SCHEMA_PATH = _cand
 
 CROCKFORD = "0123456789abcdefghjkmnpqrstvwxyz"
 

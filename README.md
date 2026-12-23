@@ -40,6 +40,25 @@ See [`docs/RESEARCH.md`](docs/RESEARCH.md) for the Dec-2026 landscape and integr
 
 **Live index:** <https://receipts-fawn-ten.vercel.app/> · **Repo:** <https://github.com/gabriel-rivero/receipts>
 
+### Use it from any harness
+
+```text
+# Agent Skills (Claude Code, opencode, Codex, Gemini CLI, …)
+npx skills add gabriel-rivero/receipts
+
+# Claude Code plugin marketplace
+/plugin install receipts --marketplace gabriel-rivero/receipts
+
+# one-shot CLI, nothing to clone (bundled corpus, sandbox verify)
+uvx --from git+https://github.com/gabriel-rivero/receipts receipts search --error "<raw error>"
+
+# MCP server (stdio)
+uvx --from git+https://github.com/gabriel-rivero/receipts receipts mcp
+```
+
+Zero-install fallback: the skill curls `https://receipts-fawn-ten.vercel.app/index.json` and
+the per-receipt JSON, so it works in a harness with no tools beyond a shell + jq.
+
 ## What a receipt looks like
 
 ```json

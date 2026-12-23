@@ -17,7 +17,20 @@ def default_root() -> Path:
     env = os.environ.get("RECEIPTS_DIR")
     if env:
         return Path(env).expanduser()
-    return REPO_ROOT / "receipts"
+    repo_corpus = REPO_ROOT / "receipts"
+    if repo_corpus.is_dir() and any(repo_corpus.glob("rcpt_*.json")):
+        return repo_corpus
+    # installed mode (uvx / pip): keep a writable copy under XDG data dir,
+    # seeded from the corpus bundled in the package
+    data_dir = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share")) / "receipts" / "corpus"
+    bundled = Path(__file__).resolve().parent / "_corpus"
+    if not any(data_dir.glob("rcpt_*.json")) and bundled.is_dir():
+        import shutil
+
+        data_dir.mkdir(parents=True, exist_ok=True)
+        for p in bundled.glob("rcpt_*.json"):
+            shutil.copy2(p, data_dir / p.name)
+    return data_dir
 
 
 class StoreError(RuntimeError):
