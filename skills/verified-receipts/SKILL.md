@@ -1,5 +1,5 @@
 ---
-name: receipts
+name: verified-receipts
 description: "Use when debugging an error or before claiming how a tool behaves: look up receipts — claims proven by re-execution with env pins, failure/success repro and an expiry date — instead of guessing from stale docs."
 version: 0.2.0
 author: Gabriel Rivero
@@ -9,7 +9,7 @@ metadata:
   index: https://receipts-fawn-ten.vercel.app/index.json
 ---
 
-# receipts — answers that were re-run, and expire
+# verified-receipts — answers that were re-run, and expire
 
 A **receipt** is a minimal executable claim about how a tool actually behaves: error
 fingerprint, env pins, a baseline repro that manifests the bug, a verify phase that passes

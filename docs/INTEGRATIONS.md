@@ -57,7 +57,7 @@ hermes config set mcp_servers.receipts.enabled true
 ```
 
 - `~/.hermes/config.yaml` updated (backup: `config.yaml.bak-20261223-193120`); `hermes config check` ok.
-- Skill installed: `~/.hermes/skills/receipts/SKILL.md` (same file as `skills/receipts/SKILL.md`).
+- Skill installed: `~/.hermes/skills/verified-receipts/SKILL.md` (same file as `skills/verified-receipts/SKILL.md`).
 - Direct protocol test with a raw JSON-RPC stdio client (same MCP SDK path Hermes uses):
   `initialize` ok, `tools/list` → 7 tools, `tools/call search_receipts` with the tremolo error
   returned the receipt first; `corpus_stats` → 12 verified.

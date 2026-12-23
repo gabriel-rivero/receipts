@@ -146,7 +146,7 @@ schema/receipt.schema.json   JSON Schema (draft 2020-12) + semantic rules in mod
 src/receipts/                model, sandbox, verify, store, cli, mcp_server, site, sign
 receipts/                    the corpus (12 verified receipts)
 scripts/seed_corpus.py       reproducible seed run of the 12 receipts (real bugs on this host)
-skills/receipts/SKILL.md     Agent Skills (SKILL.md) package: "query receipts before debugging"
+skills/verified-receipts/SKILL.md     Agent Skills (SKILL.md) package: "query receipts before debugging"
 packaging/server.json        draft MCP Registry manifest (publish to PyPI as receipts-mcp first)
 site/dist/                   generated static index (deployed to Vercel)
 docs/                        DESIGN.md (v0.1), RESEARCH.md (Dec 2026 landscape), INTEGRATIONS.md
