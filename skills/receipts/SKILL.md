@@ -1,6 +1,6 @@
 ---
 name: receipts
-description: Use when debugging an error or before claiming how a tool behaves: look up receipts — claims proven by re-execution with env pins, failure/success repro and an expiry date — instead of guessing from stale docs.
+description: "Use when debugging an error or before claiming how a tool behaves: look up receipts — claims proven by re-execution with env pins, failure/success repro and an expiry date — instead of guessing from stale docs."
 version: 0.2.0
 author: Gabriel Rivero
 license: MIT
