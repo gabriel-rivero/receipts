@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "tags": [
+    "sqlite",
+    "foreign-keys",
+    "pragma",
+    "constraints"
+  ],
+  "language": "sql",
+  "env": {
+    "sandbox": {
+      "kind": "host-bwrap"
+    },
+    "os": "linux",
+    "arch": "x86_64",
+    "pins": {
+      "sqlite3": "3.46.1"
+    },
+    "pin_commands": {
+      "sqlite3": "/usr/bin/sqlite3 --version"
+    },
+    "fingerprint": "sha256:57f45464bbafe999f7c02a686c56be250167032544e3639f0d43d2ad9bebaf68"
+  },
+  "repro": {
+    "fixture": {},
+    "timeout_s": 60,
+    "baseline": {
+      "shell": "sqlite3 :memory: \"CREATE TABLE p(id INTEGER PRIMARY KEY); CREATE TABLE c(pid INTEGER REFERENCES p(id)); INSERT INTO c VALUES (99); SELECT 'orphan_rows=' || count(*) FROM c;\"",
+      "expect": {
+        "exit": 0,
+        "match": "orphan_rows=1"
+      }
+    },
+    "verify": {
+      "shell": "sqlite3 :memory: \"PRAGMA foreign_keys=ON; CREATE TABLE p(id INTEGER PRIMARY KEY); CREATE TABLE c(pid INTEGER REFERENCES p(id)); INSERT INTO c VALUES (99);\" 2>&1",
+      "expect": {
+        "exit": "nonzero",
+        "match": "FOREIGN KEY constraint failed"
+      }
+    }
+  },
+  "evidence": {
+    "baseline_failed": true,
+    "runs": [
+      {
+        "at": "2026-12-23T19:17:51Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:57f45464bbafe999f7c02a686c56be250167032544e3639f0d43d2ad9bebaf68",
+        "observed_pins": {
+          "sqlite3": "3.46.1 2024-08-13 09:16:08 c9c2ab54ba1f5f46360f1b4f35d849cd3f080e6fc2b6c60e91b16c63f69aalt1 (64-bit)"
+        },
+        "exit": 19,
+        "out_hash": "sha256:ac4977cc3952a27bfdef7fb5c8be3ce53ef90724b376383dc23a17a2d856ceaa",
+        "ms": 45,
+        "by": "seed"
+      },
+      {
+        "at": "2026-12-23T19:17:58Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:57f45464bbafe999f7c02a686c56be250167032544e3639f0d43d2ad9bebaf68",
+        "observed_pins": {
+          "sqlite3": "3.46.1 2024-08-13 09:16:08 c9c2ab54ba1f5f46360f1b4f35d849cd3f080e6fc2b6c60e91b16c63f69aalt1 (64-bit)"
+        },
+        "exit": 19,
+        "out_hash": "sha256:ac4977cc3952a27bfdef7fb5c8be3ce53ef90724b376383dc23a17a2d856ceaa",
+        "ms": 53,
+        "by": "cron"
+      }
+    ]
+  },
+  "validity": {
+    "ttl_days": 90,
+    "status": "verified",
+    "last_verified": "2026-12-23T19:17:58Z",
+    "expires_at": "2027-03-23T19:17:58Z",
+    "status_reason": null
+  },
+  "provenance": {
+    "author": "gabriel@n250",
+    "harness": "hermes",
+    "project": "receipts-seed"
+  },
+  "license": "CC0-1.0",
+  "title": "SQLite ignores FOREIGN KEY constraints unless PRAGMA foreign_keys=ON per connection",
+  "claim": "Foreign keys declared in the schema are not enforced by default in the sqlite3 CLI or any new connection: orphan rows insert silently. Run PRAGMA foreign_keys=ON on every connection (it is per-connection, not persistent).",
+  "trigger": {
+    "kind": "config",
+    "tool": "sqlite3",
+    "exit": 0,
+    "sample": "INSERT orphan succeeds: foreign key constraint NOT enforced by default",
+    "fingerprint": "sha256:466f6fd4d2ee80cd428749d5bb80d3349d6481205589886f990081718ea5e108"
+  },
+  "fix": {
+    "kind": "config",
+    "summary": "Enable PRAGMA foreign_keys=ON right after opening each connection (per-connection setting).",
+    "snippet": "PRAGMA foreign_keys = ON;  -- run this on every new connection",
+    "doc": "https://www.sqlite.org/foreignkeys.html#fk_enable",
+    "applies_to": "SQLite 3.6.19+"
+  },
+  "id": "rcpt_01maj5d8yz6bj4cbkxk3zdz48e"
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "tags": [
+    "uv",
+    "venv",
+    "python",
+    "packaging"
+  ],
+  "language": "bash",
+  "env": {
+    "sandbox": {
+      "kind": "host-bwrap"
+    },
+    "os": "linux",
+    "arch": "x86_64",
+    "pins": {
+      "uv": "0.11.16"
+    },
+    "pin_commands": {
+      "uv": "/home/grivero/.local/bin/uv --version"
+    },
+    "fingerprint": "sha256:31dfc0df57de6c7cf3a45c6665390398dd7ddff94b20009ce49c54883aa4bcf5"
+  },
+  "repro": {
+    "fixture": {},
+    "timeout_s": 60,
+    "baseline": {
+      "shell": "UV_OFFLINE=1 /home/grivero/.local/bin/uv pip install requests 2>&1",
+      "expect": {
+        "exit": "nonzero",
+        "match": "No virtual environment found"
+      }
+    },
+    "verify": {
+      "shell": "env -u VIRTUAL_ENV -u CONDA_PREFIX UV_OFFLINE=1 /home/grivero/.local/bin/uv venv --quiet .venv && env -u VIRTUAL_ENV -u CONDA_PREFIX UV_OFFLINE=1 /home/grivero/.local/bin/uv pip list --python .venv/bin/python && echo uv_venv_ok",
+      "expect": {
+        "exit": 0,
+        "match": "uv_venv_ok"
+      }
+    }
+  },
+  "evidence": {
+    "baseline_failed": true,
+    "runs": [
+      {
+        "at": "2026-12-23T19:17:52Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:31dfc0df57de6c7cf3a45c6665390398dd7ddff94b20009ce49c54883aa4bcf5",
+        "observed_pins": {
+          "uv": "uv 0.11.16 (x86_64-unknown-linux-gnu)"
+        },
+        "exit": 0,
+        "out_hash": "sha256:9a14f21da56dbdcf24d21fb40b4aa5525ae2fa9252056c4320bffc7d957ef265",
+        "ms": 282,
+        "by": "seed"
+      },
+      {
+        "at": "2026-12-23T19:17:58Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:31dfc0df57de6c7cf3a45c6665390398dd7ddff94b20009ce49c54883aa4bcf5",
+        "observed_pins": {
+          "uv": "uv 0.11.16 (x86_64-unknown-linux-gnu)"
+        },
+        "exit": 0,
+        "out_hash": "sha256:9a14f21da56dbdcf24d21fb40b4aa5525ae2fa9252056c4320bffc7d957ef265",
+        "ms": 280,
+        "by": "cron"
+      }
+    ]
+  },
+  "validity": {
+    "ttl_days": 90,
+    "status": "verified",
+    "last_verified": "2026-12-23T19:17:58Z",
+    "expires_at": "2027-03-23T19:17:58Z",
+    "status_reason": null
+  },
+  "provenance": {
+    "author": "gabriel@n250",
+    "harness": "hermes",
+    "project": "receipts-seed"
+  },
+  "license": "CC0-1.0",
+  "title": "uv pip install fails outside a virtual environment unless you pass --system or create one",
+  "claim": "`uv pip install` does not touch system Python: without an active or discoverable .venv it exits 2 with 'No virtual environment found'. Create `uv venv` and use `--python .venv/bin/python`, or pass `--system` explicitly.",
+  "trigger": {
+    "kind": "error",
+    "tool": "uv",
+    "exit": 2,
+    "sample": "error: No virtual environment found; run `uv venv` to create an environment, or pass `--system` to install into a non-virtual environment",
+    "fingerprint": "sha256:92b46caf240b047e3b1135c2814765d3a6c18a9fd5d1afff799ea78a6fef7a67"
+  },
+  "fix": {
+    "kind": "flags",
+    "summary": "Create a project venv (uv venv) or point uv at an interpreter with --python; use --system only when system Python is really intended.",
+    "snippet": "uv venv .venv\nuv pip install --python .venv/bin/python <pkg>\n# or: uv pip install --system <pkg>",
+    "doc": "https://docs.astral.sh/uv/pip/environments/",
+    "applies_to": "uv >= 0.4"
+  },
+  "id": "rcpt_01maj5d9j30bgjx3xhs3e768s8"
+}

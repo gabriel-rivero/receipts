@@ -1,0 +1,10 @@
+[Unit]
+Description=Re-verify due receipts (verified -> stale -> broken)
+Documentation=https://github.com/gabriel-rivero/receipts
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/grivero/projects/receipts
+Environment=PATH=/home/grivero/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/home/grivero/projects/receipts/scripts/revalidate.sh
+TimeoutStartSec=1800

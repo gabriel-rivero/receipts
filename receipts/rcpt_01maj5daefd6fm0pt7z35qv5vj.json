@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "tags": [
+    "find",
+    "xargs",
+    "filenames",
+    "spaces"
+  ],
+  "language": "bash",
+  "env": {
+    "sandbox": {
+      "kind": "host-bwrap"
+    },
+    "os": "linux",
+    "arch": "x86_64",
+    "pins": {
+      "find": "4.10.0"
+    },
+    "pin_commands": {
+      "find": "/usr/bin/find --version"
+    },
+    "fingerprint": "sha256:355e308623b44672710ce7a59703a9d824953102f222ce3ba67907fcd5f251b8"
+  },
+  "repro": {
+    "fixture": {},
+    "timeout_s": 60,
+    "baseline": {
+      "shell": "mkdir d && touch \"d/one two.txt\" d/three.txt\nfind d -name '*.txt' | xargs rm 2>&1\necho \"xargs_rc=$?\"\necho \"leftover=$(ls d | wc -l)\"",
+      "expect": {
+        "exit": 0,
+        "match": "No such file or directory[\\s\\S]*xargs_rc=123[\\s\\S]*leftover=1"
+      }
+    },
+    "verify": {
+      "shell": "mkdir d && touch \"d/one two.txt\" d/three.txt\nfind d -name '*.txt' -print0 | xargs -0 rm\necho \"xargs_rc=$?\"\necho \"leftover=$(ls d | wc -l)\"",
+      "expect": {
+        "exit": 0,
+        "match": "xargs_rc=0[\\s\\S]*leftover=0"
+      }
+    }
+  },
+  "evidence": {
+    "baseline_failed": true,
+    "runs": [
+      {
+        "at": "2026-12-23T19:17:52Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:355e308623b44672710ce7a59703a9d824953102f222ce3ba67907fcd5f251b8",
+        "observed_pins": {
+          "find": "find (GNU findutils) 4.10.0"
+        },
+        "exit": 0,
+        "out_hash": "sha256:61b1b011ca19435027ff13a4fea178a9b6ee2b898aa88aba7f4590f24698cb8f",
+        "ms": 79,
+        "by": "seed"
+      },
+      {
+        "at": "2026-12-23T19:17:58Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:355e308623b44672710ce7a59703a9d824953102f222ce3ba67907fcd5f251b8",
+        "observed_pins": {
+          "find": "find (GNU findutils) 4.10.0"
+        },
+        "exit": 0,
+        "out_hash": "sha256:61b1b011ca19435027ff13a4fea178a9b6ee2b898aa88aba7f4590f24698cb8f",
+        "ms": 87,
+        "by": "cron"
+      }
+    ]
+  },
+  "validity": {
+    "ttl_days": 90,
+    "status": "verified",
+    "last_verified": "2026-12-23T19:17:58Z",
+    "expires_at": "2027-03-23T19:17:58Z",
+    "status_reason": null
+  },
+  "provenance": {
+    "author": "gabriel@n250",
+    "harness": "hermes",
+    "project": "receipts-seed"
+  },
+  "license": "CC0-1.0",
+  "title": "find | xargs splits filenames on whitespace; use -print0 | xargs -0",
+  "claim": "Default xargs splits input on any whitespace, so filenames containing spaces are broken into separate arguments and rm/ffmpeg/etc. fail (xargs exit 123) or act on wrong paths. Pair find -print0 with xargs -0 (or -exec ... +).",
+  "trigger": {
+    "kind": "error",
+    "tool": "find",
+    "exit": 123,
+    "sample": "rm: cannot remove 'one': No such file or directory",
+    "fingerprint": "sha256:e36dcf61fbbb4ef23645e4749b6a93b293b4be413a44b7bf0a6b9672f644ca69"
+  },
+  "fix": {
+    "kind": "patch",
+    "summary": "Use -print0 with xargs -0 (POSIX-portable alternative: find -exec cmd {} +).",
+    "snippet": "find . -name '*.txt' -print0 | xargs -0 rm --\n# safer still:\nfind . -name '*.txt' -exec rm -- {} +",
+    "doc": "https://www.gnu.org/software/findutils/manual/html_node/find_html/xargs-options.html",
+    "applies_to": "GNU findutils >= 4.2.5"
+  },
+  "id": "rcpt_01maj5daefd6fm0pt7z35qv5vj"
+}

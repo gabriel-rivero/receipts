@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://receipts.dev/schema/receipt.v1.json",
+  "title": "Receipt v1",
+  "description": "A minimal executable claim: environment + baseline repro that manifests the bug + verification that the fix/claim holds + evidence + TTL.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "title", "claim", "trigger", "env", "repro", "fix", "evidence", "validity", "provenance", "license"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^rcpt_[0-9a-z]{26}$" },
+    "title": { "type": "string", "minLength": 8, "maxLength": 140 },
+    "claim": { "type": "string", "minLength": 12, "maxLength": 600 },
+    "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._+-]*$" }, "maxItems": 12 },
+    "language": { "type": "string", "maxLength": 24 },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "tool", "exit", "sample"],
+      "properties": {
+        "kind": { "enum": ["error", "behavior", "config", "doc-lie", "false-claim"] },
+        "tool": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "exit": { "type": ["integer", "string"] },
+        "sample": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "fingerprint": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sandbox", "pins", "pin_commands"],
+      "properties": {
+        "sandbox": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["host-bwrap", "docker"] },
+            "image": { "type": "string" },
+            "base": { "type": "string" }
+          },
+          "if": { "properties": { "kind": { "const": "docker" } } },
+          "then": { "required": ["image"] }
+        },
+        "os": { "type": "string" },
+        "arch": { "type": "string" },
+        "pins": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string" }
+        },
+        "pin_commands": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string" }
+        },
+        "fingerprint": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "repro": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline", "verify"],
+      "properties": {
+        "fixture": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "timeout_s": { "type": "integer", "minimum": 1, "maximum": 300 },
+        "baseline": { "$ref": "#/$defs/phase" },
+        "verify": { "$ref": "#/$defs/phase" }
+      }
+    },
+    "fix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "summary"],
+      "properties": {
+        "kind": { "enum": ["clamp", "upgrade", "config", "patch", "flags", "workaround", "doc-lie"] },
+        "summary": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "snippet": { "type": "string", "maxLength": 4000 },
+        "doc": { "type": "string" },
+        "applies_to": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline_failed", "runs"],
+      "properties": {
+        "baseline_failed": { "type": "boolean" },
+        "runs": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "ok", "runner", "env_fingerprint"],
+            "properties": {
+              "at": { "type": "string" },
+              "ok": { "type": "boolean" },
+              "baseline_ok": { "type": "boolean" },
+              "verify_ok": { "type": "boolean" },
+              "pins_ok": { "type": "boolean" },
+              "runner": { "type": "string" },
+              "env_fingerprint": { "type": "string" },
+              "observed_pins": { "type": "object" },
+              "exit": { "type": ["integer", "null"] },
+              "out_hash": { "type": "string" },
+              "ms": { "type": "integer" },
+              "by": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ttl_days", "status"],
+      "properties": {
+        "ttl_days": { "type": "integer", "minimum": 1, "maximum": 730 },
+        "status": { "enum": ["draft", "verified", "stale", "broken"] },
+        "last_verified": { "type": ["string", "null"] },
+        "expires_at": { "type": ["string", "null"] },
+        "status_reason": { "type": ["string", "null"] }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["author"],
+      "properties": {
+        "author": { "type": "string" },
+        "harness": { "type": "string" },
+        "project": { "type": "string" },
+        "commit": { "type": "string" },
+        "url": { "type": "string" }
+      }
+    },
+    "license": { "type": "string" },
+    "sig": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shell", "expect"],
+      "properties": {
+        "shell": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["exit"],
+          "properties": {
+            "exit": { "oneOf": [{ "type": "integer" }, { "enum": ["zero", "nonzero"] }] },
+            "match": { "type": "string" },
+            "nomatch": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

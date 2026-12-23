@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "tags": [
+    "posix",
+    "sh",
+    "dash",
+    "bashism"
+  ],
+  "language": "sh",
+  "title": "POSIX sh (dash, Ubuntu /bin/sh) rejects bash [[ ]] with 'not found'",
+  "claim": "`[[ ... ]]` is a bash/ksh keyword; /bin/sh on Debian/Ubuntu is dash and fails with 'sh: 1: [[: not found'. Use single-bracket [ ] with quoted variables in portable scripts, or declare #!/bin/bash explicitly.",
+  "trigger": {
+    "kind": "error",
+    "tool": "sh",
+    "exit": 127,
+    "sample": "sh: 1: [[: not found",
+    "fingerprint": "sha256:bda28e6bef374ac8260945349a1762413ae00d086584e2892613503081142fb5"
+  },
+  "env": {
+    "sandbox": {
+      "kind": "docker",
+      "image": "ubuntu:24.04"
+    },
+    "os": "linux",
+    "arch": "x86_64",
+    "pins": {
+      "dash": "0.5.12"
+    },
+    "pin_commands": {
+      "dash": "dpkg-query -W -f='${Version}' dash"
+    },
+    "fingerprint": "sha256:5b727d169a633c40d1b59a779f4b806d2aae65f44fbeee4debd4f0a999ec6374"
+  },
+  "repro": {
+    "fixture": {},
+    "timeout_s": 60,
+    "baseline": {
+      "shell": "sh -c '[[ 1 = 1 ]] && echo ok' 2>&1",
+      "expect": {
+        "exit": "nonzero",
+        "match": "not found"
+      }
+    },
+    "verify": {
+      "shell": "sh -c '[ 1 = 1 ] && echo ok'",
+      "expect": {
+        "exit": 0,
+        "match": "ok"
+      }
+    }
+  },
+  "fix": {
+    "kind": "patch",
+    "summary": "Use POSIX test `[ ... ]` (quoted) for portability, or a bash shebang when you rely on [[ ]].",
+    "snippet": "if [ \"$a\" = \"$b\" ]; then echo same; fi\n# or: #!/usr/bin/env bash",
+    "doc": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html",
+    "applies_to": "dash 0.5.12 (Ubuntu 24.04)"
+  },
+  "evidence": {
+    "baseline_failed": true,
+    "runs": [
+      {
+        "at": "2026-12-23T19:17:54Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "docker",
+        "env_fingerprint": "sha256:5b727d169a633c40d1b59a779f4b806d2aae65f44fbeee4debd4f0a999ec6374",
+        "observed_pins": {
+          "dash": "0.5.12-6ubuntu5"
+        },
+        "exit": 0,
+        "out_hash": "sha256:750120fd1b7642ec8397fd74fda0f4b1e82c02943ab81d041aed3e7f63d80702",
+        "ms": 707,
+        "by": "seed"
+      },
+      {
+        "at": "2026-12-23T19:17:59Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "docker",
+        "env_fingerprint": "sha256:5b727d169a633c40d1b59a779f4b806d2aae65f44fbeee4debd4f0a999ec6374",
+        "observed_pins": {
+          "dash": "0.5.12-6ubuntu5"
+        },
+        "exit": 0,
+        "out_hash": "sha256:750120fd1b7642ec8397fd74fda0f4b1e82c02943ab81d041aed3e7f63d80702",
+        "ms": 689,
+        "by": "cron"
+      }
+    ]
+  },
+  "validity": {
+    "ttl_days": 180,
+    "status": "verified",
+    "last_verified": "2026-12-23T19:17:59Z",
+    "expires_at": "2027-06-21T19:17:59Z",
+    "status_reason": null
+  },
+  "provenance": {
+    "author": "gabriel@n250",
+    "harness": "hermes",
+    "project": "receipts-seed"
+  },
+  "license": "CC0-1.0",
+  "id": "rcpt_01maj5db0myjq181p0gpp4gkqr"
+}

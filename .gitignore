@@ -1,3 +1,8 @@
-receipts/
-*.jsonl
 .sandbox/
+site/dist/
+__pycache__/
+*.pyc
+.venv/
+*.jsonl
+.revalidate/
+.pytest_cache/

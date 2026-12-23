@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "tags": [
+    "ffmpeg",
+    "filters",
+    "audio",
+    "exit-code"
+  ],
+  "language": "bash",
+  "env": {
+    "sandbox": {
+      "kind": "host-bwrap"
+    },
+    "os": "linux",
+    "arch": "x86_64",
+    "pins": {
+      "ffmpeg": "8.0.1"
+    },
+    "pin_commands": {
+      "ffmpeg": "/usr/bin/ffmpeg -version"
+    },
+    "fingerprint": "sha256:52a6aca2feabf63b33a174a31630b459d2f8ade7d97463ed3fb38fa842eb7b9b"
+  },
+  "repro": {
+    "fixture": {},
+    "timeout_s": 60,
+    "baseline": {
+      "shell": "ffmpeg -hide_banner -nostdin -f lavfi -i \"anoisesrc=d=1\" -af \"tremolo=f=0.07:d=0.5\" -f null - 2>&1; echo \"ffmpeg_exit=$?\"",
+      "expect": {
+        "exit": 0,
+        "match": "out of range[\\s\\S]*ffmpeg_exit=222"
+      }
+    },
+    "verify": {
+      "shell": "ffmpeg -hide_banner -nostdin -f lavfi -i \"anoisesrc=d=1\" -af \"tremolo=f=0.1:d=0.5\" -f null - 2>&1; echo \"ffmpeg_exit=$?\"",
+      "expect": {
+        "exit": 0,
+        "match": "ffmpeg_exit=0",
+        "nomatch": "out of range"
+      }
+    }
+  },
+  "evidence": {
+    "baseline_failed": true,
+    "runs": [
+      {
+        "at": "2026-12-23T19:17:50Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:52a6aca2feabf63b33a174a31630b459d2f8ade7d97463ed3fb38fa842eb7b9b",
+        "observed_pins": {
+          "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers"
+        },
+        "exit": 0,
+        "out_hash": "sha256:efe9c501b7fd3effa9d4233d988ff2353c07f1d0a4471e9033e8d8d1688f99e2",
+        "ms": 229,
+        "by": "seed"
+      },
+      {
+        "at": "2026-12-23T19:17:57Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:52a6aca2feabf63b33a174a31630b459d2f8ade7d97463ed3fb38fa842eb7b9b",
+        "observed_pins": {
+          "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers"
+        },
+        "exit": 0,
+        "out_hash": "sha256:5ecd4e886a50cd87e4662177cd9dff24b15b285cd052110f1aacdd4c39ce8c8d",
+        "ms": 228,
+        "by": "cron"
+      }
+    ]
+  },
+  "validity": {
+    "ttl_days": 90,
+    "status": "verified",
+    "last_verified": "2026-12-23T19:17:57Z",
+    "expires_at": "2027-03-23T19:17:57Z",
+    "status_reason": null
+  },
+  "provenance": {
+    "author": "gabriel@n250",
+    "harness": "hermes",
+    "project": "receipts-seed"
+  },
+  "license": "CC0-1.0",
+  "title": "ffmpeg tremolo filter aborts with exit 222 when frequency < 0.1",
+  "claim": "The tremolo audio filter accepts f in [0.1, 20000]; a smaller value fails the whole filtergraph with exit code 222 and a bare 'Numerical result out of range' instead of clamping. Clamp f to >= 0.1 before building the graph.",
+  "trigger": {
+    "kind": "error",
+    "tool": "ffmpeg",
+    "exit": 222,
+    "sample": "Error applying option 'f' to filter 'tremolo': Numerical result out of range",
+    "fingerprint": "sha256:b59cde53424c934ec270ba31ed992f1015ee3b0a91837ce2fdfdc79c5c2d2805"
+  },
+  "fix": {
+    "kind": "clamp",
+    "summary": "Clamp tremolo frequency to >= 0.1 (range is [0.1, 20000]); do not rely on ffmpeg to validate it gracefully.",
+    "snippet": "f = max(0.1, desired_f)\nfilters.append(f\"tremolo=f={f}:d={depth}\")",
+    "doc": "https://ffmpeg.org/ffmpeg-filters.html#tremolo",
+    "applies_to": "verified on ffmpeg 8.0.1"
+  },
+  "id": "rcpt_01maj5d7n412mt39sqec0b2zca"
+}

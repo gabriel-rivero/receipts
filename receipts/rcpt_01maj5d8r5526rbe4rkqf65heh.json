@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "tags": [
+    "bash",
+    "set-e",
+    "local",
+    "scripting"
+  ],
+  "language": "bash",
+  "env": {
+    "sandbox": {
+      "kind": "host-bwrap"
+    },
+    "os": "linux",
+    "arch": "x86_64",
+    "pins": {
+      "bash": "5.3.9"
+    },
+    "pin_commands": {
+      "bash": "/usr/bin/bash --version"
+    },
+    "fingerprint": "sha256:9c26a597abbafd434dc73740acd2d8b145bf659c114636aa297b762edd00fd59"
+  },
+  "repro": {
+    "fixture": {},
+    "timeout_s": 60,
+    "baseline": {
+      "shell": "/usr/bin/bash -c 'set -e; f(){ local x=$(false); echo \"survived=$x\"; }; f; echo \"after\"'",
+      "expect": {
+        "exit": 0,
+        "match": "survived=[\\s\\S]*after"
+      }
+    },
+    "verify": {
+      "shell": "/usr/bin/bash -c 'set -e; f(){ local x; x=$(false); echo \"survived=$x\"; }; f; echo \"after\"'",
+      "expect": {
+        "exit": "nonzero",
+        "nomatch": "survived="
+      }
+    }
+  },
+  "evidence": {
+    "baseline_failed": true,
+    "runs": [
+      {
+        "at": "2026-12-23T19:17:51Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:9c26a597abbafd434dc73740acd2d8b145bf659c114636aa297b762edd00fd59",
+        "observed_pins": {
+          "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)"
+        },
+        "exit": 1,
+        "out_hash": "sha256:5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed",
+        "ms": 44,
+        "by": "seed"
+      },
+      {
+        "at": "2026-12-23T19:17:58Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:9c26a597abbafd434dc73740acd2d8b145bf659c114636aa297b762edd00fd59",
+        "observed_pins": {
+          "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)"
+        },
+        "exit": 1,
+        "out_hash": "sha256:5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed",
+        "ms": 46,
+        "by": "cron"
+      }
+    ]
+  },
+  "validity": {
+    "ttl_days": 90,
+    "status": "verified",
+    "last_verified": "2026-12-23T19:17:58Z",
+    "expires_at": "2027-03-23T19:17:58Z",
+    "status_reason": null
+  },
+  "provenance": {
+    "author": "gabriel@n250",
+    "harness": "hermes",
+    "project": "receipts-seed"
+  },
+  "license": "CC0-1.0",
+  "title": "`local x=$(cmd)` masks the command's exit status under set -e",
+  "claim": "`local` is itself a command, so `local x=$(false)` returns 0 and set -e does not abort. Declare the variable first (`local x; x=$(cmd)`) or capture `$?` explicitly.",
+  "trigger": {
+    "kind": "behavior",
+    "tool": "bash",
+    "exit": 0,
+    "sample": "local x=$(false) does not trigger set -e",
+    "fingerprint": "sha256:10f4a7da5237793d97f8dfab17d54ada2831060b1b855f14b82b51bf5eb40e4f"
+  },
+  "fix": {
+    "kind": "patch",
+    "summary": "Split declaration and assignment so the assignment's exit code propagates under set -e.",
+    "snippet": "local x\nx=$(cmd)   # set -e now aborts if cmd fails",
+    "doc": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html#index-local",
+    "applies_to": "bash all versions"
+  },
+  "id": "rcpt_01maj5d8r5526rbe4rkqf65heh"
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "tags": [
+    "git",
+    "commit",
+    "ci",
+    "identity"
+  ],
+  "language": "bash",
+  "env": {
+    "sandbox": {
+      "kind": "host-bwrap"
+    },
+    "os": "linux",
+    "arch": "x86_64",
+    "pins": {
+      "git": "2.56.1"
+    },
+    "pin_commands": {
+      "git": "/usr/bin/git --version"
+    },
+    "fingerprint": "sha256:6ad5a55053280aa85b59823d6a9b8f2ba4933f0b0d42742148e98433a30eab70"
+  },
+  "repro": {
+    "fixture": {},
+    "timeout_s": 60,
+    "baseline": {
+      "shell": "git init -q . && echo hi > a.txt && git add a.txt && git commit -m \"x\" 2>&1",
+      "expect": {
+        "exit": "nonzero",
+        "match": "Author identity unknown"
+      }
+    },
+    "verify": {
+      "shell": "git init -q . && echo hi > a.txt && git add a.txt && git -c user.name=\"Receipt Bot\" -c user.email=\"bot@example.invalid\" commit -q -m \"x\" && echo commit_ok",
+      "expect": {
+        "exit": 0,
+        "match": "commit_ok"
+      }
+    }
+  },
+  "evidence": {
+    "baseline_failed": true,
+    "runs": [
+      {
+        "at": "2026-12-23T19:17:52Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:6ad5a55053280aa85b59823d6a9b8f2ba4933f0b0d42742148e98433a30eab70",
+        "observed_pins": {
+          "git": "git version 2.56.1"
+        },
+        "exit": 0,
+        "out_hash": "sha256:ea115e7ae66b5cbaef08b44216b665babf3a6c59d958693470e612a9bdeeece0",
+        "ms": 65,
+        "by": "seed"
+      },
+      {
+        "at": "2026-12-23T19:17:58Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:6ad5a55053280aa85b59823d6a9b8f2ba4933f0b0d42742148e98433a30eab70",
+        "observed_pins": {
+          "git": "git version 2.56.1"
+        },
+        "exit": 0,
+        "out_hash": "sha256:ea115e7ae66b5cbaef08b44216b665babf3a6c59d958693470e612a9bdeeece0",
+        "ms": 65,
+        "by": "cron"
+      }
+    ]
+  },
+  "validity": {
+    "ttl_days": 90,
+    "status": "verified",
+    "last_verified": "2026-12-23T19:17:58Z",
+    "expires_at": "2027-03-23T19:17:58Z",
+    "status_reason": null
+  },
+  "provenance": {
+    "author": "gabriel@n250",
+    "harness": "hermes",
+    "project": "receipts-seed"
+  },
+  "license": "CC0-1.0",
+  "title": "git commit aborts with 'Author identity unknown' when user.name/email are not configured",
+  "claim": "In a clean HOME (CI container, service user, sandbox) git commit exits 128 with 'Author identity unknown' until user.name and user.email exist in config or env. Pass them per-command with -c or set GIT_AUTHOR_*/GIT_COMMITTER_*.",
+  "trigger": {
+    "kind": "error",
+    "tool": "git",
+    "exit": 128,
+    "sample": "Author identity unknown\n*** Please tell me who you are.",
+    "fingerprint": "sha256:cb5fbe7d72d5caf01cac2538a11548bd7a904e3ecbcdc0c0138790c45941535d"
+  },
+  "fix": {
+    "kind": "config",
+    "summary": "Set identity per invocation with -c (or export GIT_AUTHOR_NAME/EMAIL + GIT_COMMITTER_NAME/EMAIL) in CI and service contexts.",
+    "snippet": "git -c user.name=\"Bot\" -c user.email=\"bot@example.invalid\" commit -m \"msg\"",
+    "doc": "https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup",
+    "applies_to": "git all versions"
+  },
+  "id": "rcpt_01maj5da06dej0fff93jpdgzv3"
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "tags": [
+    "ffmpeg",
+    "overwrite",
+    "exit-code",
+    "false-success"
+  ],
+  "language": "bash",
+  "env": {
+    "sandbox": {
+      "kind": "host-bwrap"
+    },
+    "os": "linux",
+    "arch": "x86_64",
+    "pins": {
+      "ffmpeg": "8.0.1"
+    },
+    "pin_commands": {
+      "ffmpeg": "/usr/bin/ffmpeg -version"
+    },
+    "fingerprint": "sha256:52a6aca2feabf63b33a174a31630b459d2f8ade7d97463ed3fb38fa842eb7b9b"
+  },
+  "repro": {
+    "fixture": {},
+    "timeout_s": 60,
+    "baseline": {
+      "shell": "ffmpeg -hide_banner -nostdin -y -loglevel error -f lavfi -i \"sine=frequency=440:duration=0.2\" out.wav\ncp out.wav orig.wav\nffmpeg -hide_banner -nostdin -loglevel error -f lavfi -i \"sine=frequency=880:duration=0.2\" out.wav 2>&1\necho \"ffmpeg_exit=$?\"\nif cmp -s out.wav orig.wav; then echo \"content=unchanged\"; else echo \"content=changed\"; fi",
+      "expect": {
+        "exit": 0,
+        "match": "already exists[\\s\\S]*ffmpeg_exit=0[\\s\\S]*content=unchanged"
+      }
+    },
+    "verify": {
+      "shell": "ffmpeg -hide_banner -nostdin -y -loglevel error -f lavfi -i \"sine=frequency=440:duration=0.2\" out.wav\ncp out.wav orig.wav\nffmpeg -hide_banner -nostdin -y -loglevel error -f lavfi -i \"sine=frequency=880:duration=0.2\" out.wav 2>&1\necho \"ffmpeg_exit=$?\"\nif cmp -s out.wav orig.wav; then echo \"content=unchanged\"; else echo \"content=changed\"; fi",
+      "expect": {
+        "exit": 0,
+        "match": "ffmpeg_exit=0[\\s\\S]*content=changed",
+        "nomatch": "already exists"
+      }
+    }
+  },
+  "evidence": {
+    "baseline_failed": true,
+    "runs": [
+      {
+        "at": "2026-12-23T19:17:50Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:52a6aca2feabf63b33a174a31630b459d2f8ade7d97463ed3fb38fa842eb7b9b",
+        "observed_pins": {
+          "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers"
+        },
+        "exit": 0,
+        "out_hash": "sha256:5de1a2ccbdf309c256399ab195a69841d40a703bdb4c15552c42323bb59c4fe7",
+        "ms": 316,
+        "by": "seed"
+      },
+      {
+        "at": "2026-12-23T19:17:58Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:52a6aca2feabf63b33a174a31630b459d2f8ade7d97463ed3fb38fa842eb7b9b",
+        "observed_pins": {
+          "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers"
+        },
+        "exit": 0,
+        "out_hash": "sha256:5de1a2ccbdf309c256399ab195a69841d40a703bdb4c15552c42323bb59c4fe7",
+        "ms": 307,
+        "by": "cron"
+      }
+    ]
+  },
+  "validity": {
+    "ttl_days": 90,
+    "status": "verified",
+    "last_verified": "2026-12-23T19:17:58Z",
+    "expires_at": "2027-03-23T19:17:58Z",
+    "status_reason": null
+  },
+  "provenance": {
+    "author": "gabriel@n250",
+    "harness": "hermes",
+    "project": "receipts-seed"
+  },
+  "license": "CC0-1.0",
+  "title": "ffmpeg refuses to overwrite an existing output file yet exits 0",
+  "claim": "With stdin not a TTY, ffmpeg prints \"File 'x' already exists. Exiting.\" and leaves the old file untouched but returns exit code 0. Scripts checking $? think the export succeeded. Pass -y to overwrite deliberately (or remove the file first).",
+  "trigger": {
+    "kind": "false-claim",
+    "tool": "ffmpeg",
+    "exit": 0,
+    "sample": "File 'out.wav' already exists. Exiting.",
+    "fingerprint": "sha256:1a0d1e00ddc7d763a30a2442783be4d25109d1f81949fe63a146d0494541b91b"
+  },
+  "fix": {
+    "kind": "flags",
+    "summary": "Pass -y when overwriting is intended; never trust ffmpeg's exit code alone — verify the output file mtime/size changed.",
+    "snippet": "ffmpeg -y -i in.wav out.wav   # or rm -f out.wav first",
+    "doc": "https://ffmpeg.org/ffmpeg.html#Main-options",
+    "applies_to": "verified on ffmpeg 8.0.1"
+  },
+  "id": "rcpt_01maj5d81pn4k1m50e361yetsx"
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "tags": [
+    "python",
+    "argparse",
+    "cli",
+    "abbreviation"
+  ],
+  "language": "python",
+  "env": {
+    "sandbox": {
+      "kind": "host-bwrap"
+    },
+    "os": "linux",
+    "arch": "x86_64",
+    "pins": {
+      "python3": "3.14.4"
+    },
+    "pin_commands": {
+      "python3": "/usr/bin/python3 --version"
+    },
+    "fingerprint": "sha256:34cea1c90e3e126dd60b92cfb848c88c815b82d0d470233bad1a854304b1c91d"
+  },
+  "repro": {
+    "fixture": {},
+    "timeout_s": 60,
+    "baseline": {
+      "shell": "/usr/bin/python3 -c 'import argparse; p=argparse.ArgumentParser(); p.add_argument(\"--verbose\", action=\"store_true\"); print(p.parse_args([\"--verb\"]))'",
+      "expect": {
+        "exit": 0,
+        "match": "verbose=True"
+      }
+    },
+    "verify": {
+      "shell": "/usr/bin/python3 -c 'import argparse; p=argparse.ArgumentParser(allow_abbrev=False); p.add_argument(\"--verbose\", action=\"store_true\"); p.parse_args([\"--verb\"])' 2>&1",
+      "expect": {
+        "exit": "nonzero",
+        "match": "unrecognized arguments: --verb"
+      }
+    }
+  },
+  "evidence": {
+    "baseline_failed": true,
+    "runs": [
+      {
+        "at": "2026-12-23T19:17:53Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:34cea1c90e3e126dd60b92cfb848c88c815b82d0d470233bad1a854304b1c91d",
+        "observed_pins": {
+          "python3": "Python 3.14.4"
+        },
+        "exit": 2,
+        "out_hash": "sha256:15b230586d2b39ba077f8d3e54ea8e2c833d6da7ec5095e79f9c346ec481206f",
+        "ms": 156,
+        "by": "seed"
+      },
+      {
+        "at": "2026-12-23T19:17:59Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:34cea1c90e3e126dd60b92cfb848c88c815b82d0d470233bad1a854304b1c91d",
+        "observed_pins": {
+          "python3": "Python 3.14.4"
+        },
+        "exit": 2,
+        "out_hash": "sha256:15b230586d2b39ba077f8d3e54ea8e2c833d6da7ec5095e79f9c346ec481206f",
+        "ms": 161,
+        "by": "cron"
+      }
+    ]
+  },
+  "validity": {
+    "ttl_days": 90,
+    "status": "verified",
+    "last_verified": "2026-12-23T19:17:59Z",
+    "expires_at": "2027-03-23T19:17:59Z",
+    "status_reason": null
+  },
+  "provenance": {
+    "author": "gabriel@n250",
+    "harness": "hermes",
+    "project": "receipts-seed"
+  },
+  "license": "CC0-1.0",
+  "title": "Python argparse silently accepts abbreviated long options (--verb for --verbose)",
+  "claim": "ArgumentParser has allow_abbrev=True by default, so any unambiguous prefix of a long option is accepted: a typo like --verb runs instead of erroring, and scripts gain accidental flags. Pass allow_abbrev=False to require exact option names.",
+  "trigger": {
+    "kind": "behavior",
+    "tool": "python3",
+    "exit": 0,
+    "sample": "Namespace(verbose=True) parsed from abbreviated --verb",
+    "fingerprint": "sha256:57dd1dc67da286686251ca580341ddde2dbe1ebfc428e1d6249df535adb2232c"
+  },
+  "fix": {
+    "kind": "config",
+    "summary": "Construct ArgumentParser(allow_abbrev=False) when you want typos to fail loudly.",
+    "snippet": "p = argparse.ArgumentParser(allow_abbrev=False)",
+    "doc": "https://docs.python.org/3/library/argparse.html#allow-abbrev",
+    "applies_to": "Python >= 3.5"
+  },
+  "id": "rcpt_01maj5dapctaxtkx9mamp325xq"
+}
