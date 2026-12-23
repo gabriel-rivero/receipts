@@ -59,6 +59,16 @@ uvx --from git+https://github.com/gabriel-rivero/receipts receipts mcp
 Zero-install fallback: the skill curls `https://receipts-fawn-ten.vercel.app/index.json` and
 the per-receipt JSON, so it works in a harness with no tools beyond a shell + jq.
 
+Listed at:
+[![skills.sh](https://skills.sh/b/gabriel-rivero/receipts)](https://www.skills.sh/gabriel-rivero/receipts)
+[![Glama](https://glama.ai/mcp/servers/gabriel-rivero/receipts/badges/score.svg)](https://glama.ai/mcp/servers/gabriel-rivero/receipts)
+
+### MCP server on Glama
+
+Browse the server's tools and quality score at
+[glama.ai/mcp/servers/gabriel-rivero/receipts](https://glama.ai/mcp/servers/gabriel-rivero/receipts),
+or test it online with the [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## What a receipt looks like
 
 ```json
