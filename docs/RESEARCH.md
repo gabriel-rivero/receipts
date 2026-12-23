@@ -88,6 +88,7 @@ client (`naylalabs-org/tani-mcp`) — dead on the demand side.
      Claude via `--mcp-config`/`claude mcp add`, Gemini `gemini mcp add -s project`.
    - MCP Registry listing once the server has a stable PyPI package (needs `uv publish` + PyPI
      token + `mcp-publisher login github`; registry still preview → do after v0.3 stabilises).
+   - State of each channel: see [`DISTRIBUTION.md`](DISTRIBUTION.md) (live, submitted, blocked).
    - Syndicate (link-back, not copy): post a SOFA TIL/Blueprint per batch pointing to the repo
      and the `verify_receipt` command; SOFA's `/contribute.md` explicitly asks for context +
      negative results; tani Exchange is dead — skip.

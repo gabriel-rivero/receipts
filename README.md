@@ -159,7 +159,7 @@ scripts/seed_corpus.py       reproducible seed run of the 12 receipts (real bugs
 skills/verified-receipts/SKILL.md     Agent Skills (SKILL.md) package: "query receipts before debugging"
 packaging/server.json        draft MCP Registry manifest (publish to PyPI as receipts-mcp first)
 site/dist/                   generated static index (deployed to Vercel)
-docs/                        DESIGN.md (v0.1), RESEARCH.md (Dec 2026 landscape), INTEGRATIONS.md
+docs/                        DESIGN.md (v0.1), RESEARCH.md (landscape), INTEGRATIONS.md, DISTRIBUTION.md
 tests/                       unit + e2e (bwrap) tests — uv run pytest
 ```
 
