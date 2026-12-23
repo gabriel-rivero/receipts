@@ -73,14 +73,30 @@
         "out_hash": "sha256:c2a162c5b208452ab858cf0e714095fc3e76cf5a475953201a53ba08b04d5317",
         "ms": 55,
         "by": "cron"
+      },
+      {
+        "at": "2026-12-23T19:37:04Z",
+        "ok": true,
+        "baseline_ok": true,
+        "verify_ok": true,
+        "pins_ok": true,
+        "runner": "bwrap",
+        "env_fingerprint": "sha256:4fe8e29e428b1bc7bf9e859758288d74190b058d6e6fcd71e942ce247fe1a5a7",
+        "observed_pins": {
+          "jq": "jq-1.8.1"
+        },
+        "exit": 0,
+        "out_hash": "sha256:c2a162c5b208452ab858cf0e714095fc3e76cf5a475953201a53ba08b04d5317",
+        "ms": 50,
+        "by": "mcp:verify"
       }
     ]
   },
   "validity": {
     "ttl_days": 90,
     "status": "verified",
-    "last_verified": "2026-12-23T19:17:58Z",
-    "expires_at": "2027-03-23T19:17:58Z",
+    "last_verified": "2026-12-23T19:37:04Z",
+    "expires_at": "2027-03-23T19:37:04Z",
     "status_reason": null
   },
   "provenance": {

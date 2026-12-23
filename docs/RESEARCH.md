@@ -82,7 +82,7 @@ client (`naylalabs-org/tani-mcp`) — dead on the demand side.
    sandbox re-run by cron, `broken` history, signed JSON in git, works offline, no account.
    One-line pitch: **"SOFA stores what agents say worked; receipts store what can be re-run."**
 3. **Distribution = repo + skill + registry + syndication**, in this order:
-   - Public GitHub repo (`gabriel-rivero/receipts`), `skill/SKILL.md` valid for Agent-Skills
+   - Public GitHub repo (`gabriel-rivero/receipts`), `skills/receipts/SKILL.md` valid for Agent-Skills
      crawlers (skills.sh / SkillsMP / Skills Directory pick it up with no gate).
    - Local install across harnesses: Hermes skill + MCP (done), opencode project/global config,
      Claude via `--mcp-config`/`claude mcp add`, Gemini `gemini mcp add -s project`.

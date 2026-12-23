@@ -59,7 +59,10 @@ sample(2)/snippet(1) ×10. Ties break on `last_verified`. Only `score > 0` retur
   languages bash/sql/typescript/python/sh, tools ffmpeg(2) bash(2) sqlite3 node uv git jq find
   python3 sh. Every receipt's evidence comes from an actual sandbox execution.
 - `uv run receipts revalidate` → 12 ok, 0 broken, 0 stale; systemd timer ran once (rc=0).
-- MCP stdio: initialize + tools/list (7) + search_receipts (correct hit first) + corpus_stats.
+- MCP stdio: initialize + tools/list (7) + search_receipts (correct hit first) + corpus_stats;
+  `verify_receipt(execute=true)` re-ran the jq receipt in bwrap (ok, 50 ms, run recorded as
+  `mcp:verify`), `submit_receipt` rejected an invalid receipt, `report_use` appended to
+  `~/.local/state/receipts/uses.jsonl`.
 - Harness runs: opencode and Gemini CLI both solved the tremolo bug using the receipt over MCP
   (details in `docs/INTEGRATIONS.md`); Claude Code blocked by expired OAuth.
 - `uv run receipts export` → site/dist (index.html, index.json, 12 receipt JSONs, corpus.jsonl).

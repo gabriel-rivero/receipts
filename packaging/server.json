@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gabriel-rivero/receipts",
+  "title": "receipts",
+  "description": "Executable code knowledge: receipts verified by re-execution (env pins, baseline repro, verify phase, TTL). Search before debugging; verify_receipt re-runs in a sandbox.",
+  "repository": {
+    "url": "https://github.com/gabriel-rivero/receipts",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "receipts-mcp",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
