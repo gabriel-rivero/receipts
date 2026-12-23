@@ -38,6 +38,8 @@ What was missing — and what this repo is:
 
 See [`docs/RESEARCH.md`](docs/RESEARCH.md) for the Dec-2026 landscape and integration surfaces.
 
+**Live index:** <https://receipts-fawn-ten.vercel.app/> · **Repo:** <https://github.com/gabriel-rivero/receipts>
+
 ## What a receipt looks like
 
 ```json
